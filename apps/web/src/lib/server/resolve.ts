@@ -1,9 +1,12 @@
 export type Hop = { url: string; status: number };
-export type Result = { hops: Hop[]; final: string | null; error: string | null };
+export type Preview = { title: string | null; description: string | null; image: string | null; siteName: string | null };
+export type Result = { hops: Hop[]; final: string | null; error: string | null; preview?: Preview | null };
 
 const MAX_HOPS = 10;
 const TIMEOUT_MS = 5000;
-const MAX_BODY_BYTES = 64 * 1024;
+// YouTube's <head> is ~800 KB of inline scripts before the og: tags; we stop at </head> anyway.
+// ponytail: ~1 MB of regex work per lookup, fine for Workers CPU limits; stream-parse if that changes.
+const MAX_BODY_BYTES = 1024 * 1024;
 const USER_AGENT = 'Mozilla/5.0 (compatible; unshortly/1.0; +https://unshortly.com)';
 
 export function parseInput(input: string): URL | null {
@@ -53,10 +56,60 @@ async function readHead(res: Response): Promise<string> {
 	while (html.length < MAX_BODY_BYTES) {
 		const { done, value } = await reader.read();
 		if (done) break;
-		html += decoder.decode(value, { stream: true });
+		const chunk = decoder.decode(value, { stream: true });
+		html += chunk;
+		// Only scan the new chunk (+ overlap for a split tag), not the whole buffer again.
+		if (/<\/head>/i.test(html.slice(-chunk.length - 6))) break;
 	}
 	await reader.cancel();
 	return html;
+}
+
+function decodeEntities(s: string): string {
+	const named: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+	return s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e: string) => {
+		if (e[0] === '#') {
+			const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+			return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+		}
+		return named[e.toLowerCase()] ?? m;
+	});
+}
+
+const clip = (s: string | undefined, max: number) => {
+	const t = s && decodeEntities(s).replace(/\s+/g, ' ').trim();
+	return t ? (t.length > max ? t.slice(0, max - 3) + '...' : t) : null;
+};
+
+export function parsePreview(html: string, pageUrl: string): Preview | null {
+	const meta: Record<string, string> = {};
+	for (const tag of html.match(/<meta\s[^>]*>/gi) ?? []) {
+		const attrs: Record<string, string> = {};
+		for (const [, k, , dq, sq, bare] of tag.matchAll(/([\w:-]+)\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'>]+))/g))
+			attrs[k.toLowerCase()] = dq ?? sq ?? bare;
+		const key = (attrs.property ?? attrs.name)?.toLowerCase();
+		if (key && attrs.content && !(key in meta)) meta[key] = attrs.content;
+	}
+
+	let image: string | null = null;
+	const rawImage = meta['og:image'] ?? meta['og:image:url'] ?? meta['twitter:image'];
+	if (rawImage) {
+		try {
+			const url = new URL(decodeEntities(rawImage), pageUrl);
+			// Shown on an https page, so http images would be blocked as mixed content anyway.
+			if (url.protocol === 'https:') image = url.href;
+		} catch {
+			// ignore broken image URLs
+		}
+	}
+
+	const preview = {
+		title: clip(meta['og:title'] ?? meta['twitter:title'] ?? html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1], 200),
+		description: clip(meta['og:description'] ?? meta['twitter:description'] ?? meta['description'], 300),
+		image,
+		siteName: clip(meta['og:site_name'], 80)
+	};
+	return preview.title || preview.description || preview.image ? preview : null;
 }
 
 // Only quick refreshes count as redirects; "reload every 5 minutes" pages are not short links.
@@ -86,19 +139,21 @@ export async function resolve(start: URL, fetchFn: typeof fetch = fetch): Promis
 		hops.push({ url: current.href, status: res.status });
 
 		let next: string | null = null;
+		let html: string | null = null;
 		const location = res.headers.get('location');
 		if (res.status >= 300 && res.status < 400 && location) {
 			await res.body?.cancel();
 			next = location;
 		} else if (res.ok && res.headers.get('content-type')?.includes('text/html')) {
-			next = metaRefreshTarget(await readHead(res));
+			html = await readHead(res);
+			next = metaRefreshTarget(html);
 		} else {
 			await res.body?.cancel();
 		}
 
 		if (!next) {
 			return res.status < 400
-				? { hops, final: current.href, error: null }
+				? { hops, final: current.href, error: null, preview: html ? parsePreview(html, current.href) : null }
 				: { hops, final: null, error: `${current.host} answered with HTTP ${res.status}` };
 		}
 		let target: URL;
@@ -107,7 +162,8 @@ export async function resolve(start: URL, fetchFn: typeof fetch = fetch): Promis
 		} catch {
 			return { hops, final: null, error: `Invalid redirect target: ${next}` };
 		}
-		if (target.href === current.href) return { hops, final: current.href, error: null };
+		if (target.href === current.href)
+			return { hops, final: current.href, error: null, preview: html ? parsePreview(html, current.href) : null };
 		current = target;
 	}
 	return { hops, final: null, error: `Too many redirects (more than ${MAX_HOPS})` };
