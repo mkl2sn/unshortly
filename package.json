@@ -1,0 +1,11 @@
+{
+	"name": "unshortly",
+	"private": true,
+	"packageManager": "pnpm@11.20.0",
+	"scripts": {
+		"dev": "pnpm --filter web dev",
+		"build": "pnpm --filter web build",
+		"test": "pnpm --filter web test",
+		"deploy": "pnpm --filter web deploy"
+	}
+}
