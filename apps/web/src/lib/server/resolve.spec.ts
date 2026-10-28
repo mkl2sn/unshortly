@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolve, parseInput, metaRefreshTarget } from './resolve';
+import { resolve, parseInput, metaRefreshTarget, parsePreview } from './resolve';
 
 function fakeFetch(routes: Record<string, () => Response>): typeof fetch {
 	return (async (input: string) => {
@@ -34,6 +34,31 @@ describe('metaRefreshTarget', () => {
 	});
 });
 
+describe('parsePreview', () => {
+	it('reads og tags in any attribute order, decodes entities, resolves relative images', () => {
+		const p = parsePreview(
+			`<head><title>Fallback</title>
+			<meta content="Tom &amp; Jerry&#39;s &quot;Show&quot;" property="og:title">
+			<meta name='description' content='Plain description'>
+			<meta property=og:site_name content=Example>
+			<meta property="og:image" content="/img/cover.png?a=1&amp;b=2"></head>`,
+			'https://example.com/post/1'
+		);
+		expect(p).toEqual({
+			title: `Tom & Jerry's "Show"`,
+			description: 'Plain description',
+			image: 'https://example.com/img/cover.png?a=1&b=2',
+			siteName: 'Example'
+		});
+	});
+
+	it('falls back to <title>, drops http images, returns null without data', () => {
+		const p = parsePreview('<title> Just a title </title><meta property="og:image" content="http://x.example/a.png">', 'https://x.example/');
+		expect(p).toEqual({ title: 'Just a title', description: null, image: null, siteName: null });
+		expect(parsePreview('<p>nothing</p>', 'https://x.example/')).toBeNull();
+	});
+});
+
 describe('resolve', () => {
 	it('follows header redirects and meta refresh to the final page', async () => {
 		const result = await resolve(
@@ -41,11 +66,12 @@ describe('resolve', () => {
 			fakeFetch({
 				'https://t.co/abc': redirect('https://bit.ly/x'),
 				'https://bit.ly/x': html('<noscript><meta http-equiv="refresh" content="0;URL=https://example.com/a?b=1&amp;c=2"></noscript>'),
-				'https://example.com/a?b=1&c=2': html('<h1>hi</h1>')
+				'https://example.com/a?b=1&c=2': html('<head><meta property="og:title" content="Hi"></head><h1>hi</h1>')
 			})
 		);
 		expect(result.error).toBeNull();
 		expect(result.final).toBe('https://example.com/a?b=1&c=2');
+		expect(result.preview?.title).toBe('Hi');
 		expect(result.hops.map((h) => h.status)).toEqual([301, 200, 200]);
 	});
 

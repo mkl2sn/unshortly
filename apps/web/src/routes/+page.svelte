@@ -5,6 +5,7 @@
 
 	let { data }: PageProps = $props();
 	let copied = $state(false);
+	let failedImage = $state<string | null>(null);
 
 	const loading = $derived(navigating.to?.url.pathname === '/');
 
@@ -21,7 +22,7 @@
 		},
 		{
 			q: 'Does unshortly visit the destination?',
-			a: 'Yes, our server requests every hop, including the final page, so your browser does not have to. Avoid checking one-time links such as login or unsubscribe links: requesting them can use them up.'
+			a: 'Yes, our server requests every hop, including the final page, so your browser does not have to. Avoid checking one-time links such as login or unsubscribe links: requesting them can use them up. Preview images are loaded by your browser directly from the destination site.'
 		},
 		{
 			q: 'Do you keep a history of checked links?',
@@ -79,6 +80,19 @@
 			{#if result.final}
 				<p class="label">Destination</p>
 				<p class="url final">{result.final}</p>
+				{#if result.preview}
+					{@const p = result.preview}
+					<div class="preview">
+						{#if p.image && p.image !== failedImage}
+							<img src={p.image} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={() => (failedImage = p.image)} />
+						{/if}
+						<div class="preview-text">
+							{#if p.siteName}<p class="site">{p.siteName}</p>{/if}
+							{#if p.title}<p class="title">{p.title}</p>{/if}
+							{#if p.description}<p class="desc">{p.description}</p>{/if}
+						</div>
+					</div>
+				{/if}
 				<div class="actions">
 					<Button.Root class="button" onclick={() => copy(result.final!)}>{copied ? 'Copied' : 'Copy link'}</Button.Root>
 					<Button.Root href={result.final} class="button secondary" rel="noopener noreferrer nofollow" target="_blank">
@@ -213,6 +227,50 @@
 	.final {
 		font-size: 1.1rem;
 		margin: 0 0 16px;
+	}
+
+	.preview {
+		margin: 0 0 16px;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		overflow: hidden;
+	}
+
+	.preview img {
+		display: block;
+		width: 100%;
+		max-height: 320px;
+		object-fit: cover;
+		background: var(--border);
+	}
+
+	.preview-text {
+		padding: 12px 14px;
+	}
+
+	.preview-text p {
+		margin: 0;
+	}
+
+	.site {
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+
+	.title {
+		font-weight: 600;
+		text-wrap: pretty;
+	}
+
+	.desc {
+		margin-top: 4px !important;
+		color: var(--muted);
+		font-size: 0.95rem;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
 	}
 
 	.actions {
