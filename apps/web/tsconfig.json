@@ -2,6 +2,8 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
+		// Generated worker types import the build output (.js); do not type-check it.
+		"checkJs": false,
 		"types": [
 			"$app/types",
 			"./worker-configuration.d.ts"
