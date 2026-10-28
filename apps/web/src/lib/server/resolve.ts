@@ -1,0 +1,114 @@
+export type Hop = { url: string; status: number };
+export type Result = { hops: Hop[]; final: string | null; error: string | null };
+
+const MAX_HOPS = 10;
+const TIMEOUT_MS = 5000;
+const MAX_BODY_BYTES = 64 * 1024;
+const USER_AGENT = 'Mozilla/5.0 (compatible; unshortly/1.0; +https://unshortly.com)';
+
+export function parseInput(input: string): URL | null {
+	const trimmed = input.trim();
+	if (!trimmed) return null;
+	try {
+		const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+		return isAllowed(url) ? url : null;
+	} catch {
+		return null;
+	}
+}
+
+// ponytail: blocks literal private hosts only; a public name resolving to a private IP still passes.
+// Fine on Workers (no private network behind us), revisit if this ever runs on a VM.
+export function isAllowed(url: URL): boolean {
+	if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+	if (url.username || url.password) return false;
+	const host = url.hostname.toLowerCase();
+	if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal'))
+		return false;
+	if (!host.includes('.') && !host.startsWith('[')) return false;
+
+	const v4 = host.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+	if (v4) {
+		const [a, b] = [Number(v4[1]), Number(v4[2])];
+		return !(
+			a === 0 ||
+			a === 10 ||
+			a === 127 ||
+			a >= 224 ||
+			(a === 100 && b >= 64 && b <= 127) ||
+			(a === 169 && b === 254) ||
+			(a === 172 && b >= 16 && b <= 31) ||
+			(a === 192 && b === 168)
+		);
+	}
+	// Any IPv6 literal: no legitimate short link uses one.
+	return !host.startsWith('[');
+}
+
+async function readHead(res: Response): Promise<string> {
+	if (!res.body) return '';
+	const reader = res.body.getReader();
+	const decoder = new TextDecoder();
+	let html = '';
+	while (html.length < MAX_BODY_BYTES) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		html += decoder.decode(value, { stream: true });
+	}
+	await reader.cancel();
+	return html;
+}
+
+// Only quick refreshes count as redirects; "reload every 5 minutes" pages are not short links.
+export function metaRefreshTarget(html: string): string | null {
+	const tag = html.match(/<meta[^>]+http-equiv=["']?refresh["']?[^>]*>/i)?.[0];
+	const m = tag?.match(/content=["']?\s*(\d+)\s*;\s*url\s*=\s*['"]?([^'">\s]+)/i);
+	return m && Number(m[1]) <= 5 ? m[2] : null;
+}
+
+export async function resolve(start: URL, fetchFn: typeof fetch = fetch): Promise<Result> {
+	const hops: Hop[] = [];
+	let current = start;
+
+	for (let i = 0; i < MAX_HOPS; i++) {
+		if (!isAllowed(current)) return { hops, final: null, error: `Blocked target: ${current.href}` };
+
+		let res: Response;
+		try {
+			res = await fetchFn(current.href, {
+				redirect: 'manual',
+				headers: { 'user-agent': USER_AGENT, accept: 'text/html,*/*' },
+				signal: AbortSignal.timeout(TIMEOUT_MS)
+			});
+		} catch {
+			return { hops, final: null, error: `Could not reach ${current.host}` };
+		}
+		hops.push({ url: current.href, status: res.status });
+
+		let next: string | null = null;
+		const location = res.headers.get('location');
+		if (res.status >= 300 && res.status < 400 && location) {
+			await res.body?.cancel();
+			next = location;
+		} else if (res.ok && res.headers.get('content-type')?.includes('text/html')) {
+			next = metaRefreshTarget(await readHead(res));
+		} else {
+			await res.body?.cancel();
+		}
+
+		if (!next) {
+			return res.status < 400
+				? { hops, final: current.href, error: null }
+				: { hops, final: null, error: `${current.host} answered with HTTP ${res.status}` };
+		}
+		let target: URL;
+		try {
+			target = new URL(next.replaceAll('&amp;', '&'), current);
+		} catch {
+			return { hops, final: null, error: `Invalid redirect target: ${next}` };
+		}
+		if (target.href === current.href) return { hops, final: current.href, error: null };
+		current = target;
+	}
+	return { hops, final: null, error: `Too many redirects (more than ${MAX_HOPS})` };
+}
