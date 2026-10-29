@@ -6,6 +6,7 @@
 		"dev": "pnpm --filter web dev",
 		"build": "pnpm --filter web build",
 		"test": "pnpm --filter web test",
-		"deploy": "pnpm --filter web deploy"
+		"deploy": "pnpm --filter web deploy",
+		"package:extension": "rm -f unshortly-chrome.zip && cd apps/extension && zip -r ../../unshortly-chrome.zip . -x '*.DS_Store'"
 	}
 }

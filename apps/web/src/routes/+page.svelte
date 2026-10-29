@@ -145,7 +145,10 @@
 	<p>
 		The unshortly Chrome extension resolves short links the moment you click them and takes you straight to the destination.
 	</p>
-	<p class="muted">Coming soon to the Chrome Web Store.</p>
+	<p class="muted">
+		<a href="https://github.com/mkl2sn/unshortly/releases">Download the latest release</a>, unzip it, and load the folder
+		via <code>chrome://extensions</code> (Developer mode, then Load unpacked).
+	</p>
 </section>
 
 <section>
@@ -342,6 +345,11 @@
 	.muted {
 		color: var(--muted);
 		margin-bottom: 0;
+	}
+
+	.muted code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 0.92em;
 	}
 
 	:global(.faq-item) {
