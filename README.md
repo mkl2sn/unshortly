@@ -13,7 +13,16 @@ See where a short link really goes. Web app + Chrome extension, pnpm monorepo.
 
 ## Deploy
 
-    cd apps/web && pnpm build && pnpm exec wrangler deploy
+Production deploys start from GitHub: **Actions → Deploy → Run workflow**. The workflow installs dependencies, runs the unit tests, builds `apps/web`, and deploys the `unshortly` Worker with Wrangler.
+
+Before the first run, add these repository secrets under **Settings → Secrets and variables → Actions**:
+
+- `CLOUDFLARE_API_TOKEN` — API token with the **Edit Cloudflare Workers** permission, scoped to the account that owns the Worker. Create it on the [Account API tokens](https://dash.cloudflare.com/profile/api-tokens) page.
+- `CLOUDFLARE_ACCOUNT_ID` — that account's ID, shown on the Workers overview in the Cloudflare dashboard.
+
+To deploy from a machine that is already logged in with Wrangler:
+
+    pnpm deploy
 
 Then set `BASE` in `apps/extension/resolve.js` to the deployed URL.
 
