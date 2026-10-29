@@ -2,7 +2,7 @@
 	"manifest_version": 3,
 	"name": "unshortly",
 	"description": "Resolves short links like t.co and bit.ly before they load and takes you straight to the destination.",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"icons": { "16": "icons/icon-16.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
 	"permissions": ["declarativeNetRequestWithHostAccess"],
 	"host_permissions": [
@@ -32,7 +32,8 @@
 		"*://*.spoti.fi/*",
 		"*://*.apple.co/*",
 		"*://*.wp.me/*",
-		"*://*.qrco.de/*"
+		"*://*.qrco.de/*",
+		"*://*.click.convertkit-mail.com/*"
 	],
 	"background": { "service_worker": "background.js" },
 	"web_accessible_resources": [{ "resources": ["resolve.html"], "matches": ["<all_urls>"] }]
