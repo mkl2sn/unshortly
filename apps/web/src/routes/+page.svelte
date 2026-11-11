@@ -80,6 +80,9 @@
 			{#if result.final}
 				<p class="label">Destination</p>
 				<p class="url final">{result.final}</p>
+				{#if 'warning' in result && result.warning}
+					<p>{result.warning}</p>
+				{/if}
 				{#if result.preview}
 					{@const p = result.preview}
 					<div class="preview">
