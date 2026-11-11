@@ -1,6 +1,6 @@
 export type Hop = { url: string; status: number };
 export type Preview = { title: string | null; description: string | null; image: string | null; siteName: string | null };
-export type Result = { hops: Hop[]; final: string | null; error: string | null; preview?: Preview | null };
+export type Result = { hops: Hop[]; final: string | null; error: string | null; warning?: string; preview?: Preview | null };
 
 const MAX_HOPS = 10;
 const TIMEOUT_MS = 5000;
@@ -137,6 +137,24 @@ export async function resolve(start: URL, fetchFn: typeof fetch = fetch): Promis
 			return { hops, final: null, error: `Could not reach ${current.host}` };
 		}
 		hops.push({ url: current.href, status: res.status });
+
+		// Google's challenge is an access barrier, not the destination. Only recover
+		// a URL we actually visited, never an arbitrary URL from the continue parameter.
+		const previous = hops.at(-2);
+		if (
+			previous &&
+			(current.hostname === 'www.google.com' || current.hostname === 'google.com') &&
+			current.pathname.startsWith('/sorry/') &&
+			current.searchParams.get('continue') === previous.url
+		) {
+			await res.body?.cancel();
+			return {
+				hops,
+				final: previous.url,
+				error: null,
+				warning: 'Destination found. Google blocked automated access, so availability and preview could not be verified.'
+			};
+		}
 
 		let next: string | null = null;
 		let html: string | null = null;

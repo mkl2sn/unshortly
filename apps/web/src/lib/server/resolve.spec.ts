@@ -60,6 +60,44 @@ describe('parsePreview', () => {
 });
 
 describe('resolve', () => {
+	const video = 'https://www.youtube.com/watch?v=kq0U1H5nLC8&utm_source=convertkit';
+	const challenge = `https://www.google.com/sorry/index?continue=${encodeURIComponent(video)}`;
+
+	it.each([429, 200])('keeps the observed destination when Google shows a challenge (%i)', async (status) => {
+		const result = await resolve(new URL('https://kit.example/link'), fakeFetch({
+			'https://kit.example/link': redirect(video, 302),
+			[video]: redirect(challenge, 302),
+			[challenge]: () => new Response('challenge', { status })
+		}));
+		expect(result.final).toBe(video);
+		expect(result.error).toBeNull();
+		expect(result.warning).toContain('Google blocked automated access');
+		expect(result.preview).toBeUndefined();
+		expect(result.hops.map((hop) => hop.status)).toEqual([302, 302, status]);
+	});
+
+	it.each([
+		'https://www.google.com/sorry/index?continue=https%3A%2F%2Funrelated.example%2F',
+		`https://www.google.com.evil.example/sorry/index?continue=${encodeURIComponent(video)}`,
+		`https://www.google.com/other?continue=${encodeURIComponent(video)}`
+	])('does not recover a destination from an unrelated challenge URL: %s', async (url) => {
+		const result = await resolve(new URL(video), fakeFetch({
+			[video]: redirect(url, 302),
+			[url]: () => new Response('blocked', { status: 429 })
+		}));
+		expect(result.final).toBeNull();
+		expect(result.error).toContain('429');
+		expect(result.warning).toBeUndefined();
+	});
+
+	it('does not recover a destination from a directly supplied challenge URL', async () => {
+		const result = await resolve(new URL(challenge), fakeFetch({
+			[challenge]: () => new Response('blocked', { status: 429 })
+		}));
+		expect(result.final).toBeNull();
+		expect(result.error).toContain('429');
+	});
+
 	it('follows header redirects and meta refresh to the final page', async () => {
 		const result = await resolve(
 			new URL('https://t.co/abc'),
