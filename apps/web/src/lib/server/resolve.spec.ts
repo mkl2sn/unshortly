@@ -60,6 +60,31 @@ describe('parsePreview', () => {
 });
 
 describe('resolve', () => {
+	it('keeps the observed target when access is denied after a redirect', async () => {
+		const target = 'https://www.tesla.com/careers/search/?site=DE&query=cybercab';
+		const result = await resolve(new URL('https://t.co/Hh033gqeiC'), fakeFetch({
+			'https://t.co/Hh033gqeiC': redirect(target),
+			[target]: () => new Response('<title>Access denied</title>', { status: 403, headers: { 'content-type': 'text/html' } })
+		}));
+		expect(result.final).toBe(target);
+		expect(result.error).toBeNull();
+		expect(result.warning).toContain('denied access to unshortly (HTTP 403)');
+		expect(result.preview).toBeUndefined();
+		expect(result.hops).toEqual([
+			{ url: 'https://t.co/Hh033gqeiC', status: 301 },
+			{ url: target, status: 403 }
+		]);
+	});
+
+	it('still reports an error when the initial URL denies access', async () => {
+		const result = await resolve(new URL('https://t.co/blocked'), fakeFetch({
+			'https://t.co/blocked': () => new Response(null, { status: 403 })
+		}));
+		expect(result.final).toBeNull();
+		expect(result.error).toContain('403');
+		expect(result.warning).toBeUndefined();
+	});
+
 	const video = 'https://www.youtube.com/watch?v=kq0U1H5nLC8&utm_source=convertkit';
 	const challenge = `https://www.google.com/sorry/index?continue=${encodeURIComponent(video)}`;
 
