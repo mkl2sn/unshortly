@@ -170,6 +170,14 @@ export async function resolve(start: URL, fetchFn: typeof fetch = fetch): Promis
 		}
 
 		if (!next) {
+			if (res.status === 403 && previous) {
+				return {
+					hops,
+					final: current.href,
+					error: null,
+					warning: `Destination found, but ${current.host} denied access to unshortly (HTTP 403). The link may still work in your browser. We could not verify further redirects or load a preview.`
+				};
+			}
 			return res.status < 400
 				? { hops, final: current.href, error: null, preview: html ? parsePreview(html, current.href) : null }
 				: { hops, final: null, error: `${current.host} answered with HTTP ${res.status}` };
