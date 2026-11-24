@@ -56,17 +56,23 @@
 
 	<form method="GET" action="/" class="search">
 		<Label.Root for="url" class="sr-only">Short link</Label.Root>
-		<input
-			id="url"
-			name="url"
-			type="text"
-			inputmode="url"
-			autocomplete="off"
-			spellcheck="false"
-			placeholder="https://t.co/..."
-			value={data.input}
-			required
-		/>
+		<div class="url-field">
+			<svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<path d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L11.6 7" />
+				<path d="M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.8" />
+			</svg>
+			<input
+				id="url"
+				name="url"
+				type="text"
+				inputmode="url"
+				autocomplete="off"
+				spellcheck="false"
+				placeholder="https://t.co/..."
+				value={data.input}
+				required
+			/>
+		</div>
 		<Button.Root type="submit" class="button" disabled={loading}>
 			{loading ? 'Unshortening...' : 'Unshorten'}
 		</Button.Root>
@@ -97,9 +103,23 @@
 					</div>
 				{/if}
 				<div class="actions">
-					<Button.Root class="button secondary" onclick={() => copy(result.final!)}>{copied ? 'Copied' : 'Copy link'}</Button.Root>
+					<Button.Root class="button secondary copy-button" onclick={() => copy(result.final!)}>
+						<span class="copy-icon" class:copied aria-hidden="true">
+							<svg class="copy-symbol" viewBox="0 0 24 24" focusable="false">
+								<rect x="8" y="8" width="12" height="12" rx="2" />
+								<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+							</svg>
+							<svg class="copy-check" viewBox="0 0 24 24" focusable="false">
+								<path d="m5 12 4 4L19 6" />
+							</svg>
+						</span>
+						{copied ? 'Copied' : 'Copy link'}
+					</Button.Root>
 					<Button.Root href={result.final} class="button secondary" rel="noopener noreferrer nofollow" target="_blank">
 						Open
+						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+							<path d="M13 5h6v6m0-6-8 8M9 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2" />
+						</svg>
 					</Button.Root>
 				</div>
 			{:else}
@@ -196,11 +216,44 @@
 		gap: 8px;
 	}
 
-	input {
+	.url-field {
+		position: relative;
 		flex: 1;
 		min-width: 0;
+	}
+
+	.field-icon,
+	.actions svg {
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.field-icon {
+		position: absolute;
+		inset-inline-start: 14px;
+		inset-block-start: calc(50% - 10px);
+		inline-size: 20px;
+		block-size: 20px;
+		color: var(--muted);
+		pointer-events: none;
+	}
+
+	.url-field:focus-within .field-icon {
+		color: var(--link);
+	}
+
+	.url-field input {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		min-block-size: 3.25rem;
 		padding: 12px 14px;
-		border: 1px solid var(--control-border);
+		padding-inline-start: 44px;
+		border: 2px solid var(--control-border);
 		border-radius: 8px;
 		background: var(--surface);
 		color: var(--text);
@@ -285,9 +338,75 @@
 	}
 
 	.actions {
+		--copy-color: #0b776e;
 		display: flex;
+		flex-wrap: wrap;
 		gap: 8px;
 		margin-bottom: 24px;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.actions {
+			--copy-color: #49b6a9;
+		}
+	}
+
+	.actions :global(.button) {
+		gap: 8px;
+		min-block-size: 44px;
+		padding: 8px 12px 8px 14px;
+		border-width: 2px;
+	}
+
+	.actions :global(.button.secondary.copy-button) {
+		min-inline-size: 8rem;
+		padding-inline: 12px 14px;
+		border-color: currentColor;
+		background: color-mix(in srgb, var(--surface), var(--copy-color) var(--copy-tint, 0%));
+		color: var(--copy-color);
+	}
+
+	@media (hover: hover) {
+		.actions :global(.copy-button:hover) {
+			--copy-tint: 5%;
+		}
+	}
+
+	.actions :global(.copy-button:active) {
+		--copy-tint: 8%;
+	}
+
+	.actions svg {
+		inline-size: 18px;
+		block-size: 18px;
+	}
+
+	.copy-icon {
+		display: grid;
+	}
+
+	.copy-icon svg {
+		grid-area: 1 / 1;
+		transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1);
+	}
+
+	.copy-icon:not(.copied) .copy-check,
+	.copy-icon.copied .copy-symbol {
+		opacity: 0;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.copy-icon svg {
+			transition-property: opacity, scale, filter;
+			scale: 1;
+			filter: blur(0);
+		}
+
+		.copy-icon:not(.copied) .copy-check,
+		.copy-icon.copied .copy-symbol {
+			scale: 0.25;
+			filter: blur(4px);
+		}
 	}
 
 	.hops {
