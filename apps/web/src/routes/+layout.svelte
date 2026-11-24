@@ -1,18 +1,18 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
-	import Logo from '#lib/Logo.svelte';
+	import favicon from '#lib/assets/favicon.svg?no-inline';
+	import logo from '#lib/assets/logo.svg';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/svg+xml" href={favicon} />
 </svelte:head>
 
 <header class="container">
-	<a href="/" class="brand"><Logo /> unshortly</a>
+	<a href="/" class="brand"><img src={logo} width="165" height="35" alt="unshortly" /></a>
 </header>
 
 <main class="container">
@@ -29,17 +29,11 @@
 	}
 
 	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		color: var(--text);
-		font-weight: 700;
-		font-size: 1.25rem;
-		text-decoration: none;
+		display: inline-block;
 	}
 
-	.brand :global(svg) {
-		color: var(--accent);
+	.brand img {
+		display: block;
 	}
 
 	footer {
