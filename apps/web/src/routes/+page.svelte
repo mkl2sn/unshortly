@@ -474,11 +474,6 @@
 		margin-bottom: 0;
 	}
 
-	.muted code {
-		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-		font-size: 0.92em;
-	}
-
 	:global(.faq-item) {
 		border-bottom: 1px solid var(--border);
 	}
