@@ -16,7 +16,9 @@ jobs:
 
       - name: Zip extension
         working-directory: apps/extension
-        run: zip -r "$GITHUB_WORKSPACE/unshortly-chrome.zip" . -x '*.DS_Store'
+        run: |
+          zip -r "$GITHUB_WORKSPACE/unshortly-chrome.zip" . -x '*.DS_Store'
+          zip -j "$GITHUB_WORKSPACE/unshortly-chrome.zip" "$GITHUB_WORKSPACE/LICENSE"
 
       - uses: actions/upload-artifact@v4
         with:

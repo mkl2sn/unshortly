@@ -58,4 +58,4 @@ The current GitHub Actions workflow publishes the ZIP to GitHub Releases. Chrome
 
 ## License
 
-The project license is pending. The bundled [Allo](apps/web/src/lib/assets/Allo-OFL.txt) and [Geist](apps/web/src/lib/assets/Geist-OFL.txt) fonts carry their own SIL Open Font License notices.
+unshortly is licensed under the [MIT License](LICENSE). The bundled [Allo](apps/web/src/lib/assets/Allo-OFL.txt) and [Geist](apps/web/src/lib/assets/Geist-OFL.txt) fonts are licensed under the SIL Open Font License 1.1.
