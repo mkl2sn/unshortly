@@ -12,7 +12,7 @@
 </svelte:head>
 
 <header class="container">
-	<a href="/" class="brand"><img src={logo} width="165" height="35" alt="unshortly" /></a>
+	<a href="/" class="brand"><img src={logo} width="140" height="30" alt="unshortly" /></a>
 </header>
 
 <main class="container">
@@ -34,6 +34,7 @@
 
 	.brand img {
 		display: block;
+		height: auto;
 	}
 
 	footer {
