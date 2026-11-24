@@ -97,7 +97,7 @@
 					</div>
 				{/if}
 				<div class="actions">
-					<Button.Root class="button" onclick={() => copy(result.final!)}>{copied ? 'Copied' : 'Copy link'}</Button.Root>
+					<Button.Root class="button secondary" onclick={() => copy(result.final!)}>{copied ? 'Copied' : 'Copy link'}</Button.Root>
 					<Button.Root href={result.final} class="button secondary" rel="noopener noreferrer nofollow" target="_blank">
 						Open
 					</Button.Root>
@@ -200,11 +200,16 @@
 		flex: 1;
 		min-width: 0;
 		padding: 12px 14px;
-		border: 1px solid var(--border);
+		border: 1px solid var(--control-border);
 		border-radius: 8px;
 		background: var(--surface);
 		color: var(--text);
 		font: inherit;
+	}
+
+	input::placeholder {
+		color: var(--muted);
+		opacity: 1;
 	}
 
 	@media (max-width: 480px) {
@@ -312,8 +317,8 @@
 	}
 
 	.status.redirect {
-		background: var(--accent);
-		color: var(--accent-text);
+		background: var(--redirect-bg);
+		color: var(--link);
 	}
 
 	.status.bad {
