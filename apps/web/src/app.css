@@ -1,11 +1,20 @@
+@font-face {
+	font-family: 'Allo';
+	src: url('./lib/assets/AlloVariable.woff2') format('woff2');
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+}
+
 :root {
 	--bg: #f7f7f4;
 	--surface: #ffffff;
 	--text: #1c1f1e;
 	--muted: #5d6662;
 	--border: #dcdfdb;
-	--accent: #0f766e;
-	--accent-text: #ffffff;
+	--accent: #0E9388;
+	--accent-text: #051230;
+	--link: #0f766e;
 	--danger: #b42318;
 	--radius: 12px;
 	color-scheme: light;
@@ -18,8 +27,7 @@
 		--text: #e8ebe9;
 		--muted: #a0aaa6;
 		--border: #2f3533;
-		--accent: #2dd4bf;
-		--accent-text: #0b1513;
+		--link: #2dd4bf;
 		--danger: #f97066;
 		color-scheme: dark;
 	}
@@ -36,8 +44,12 @@ body {
 	font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+:is(h1, h2, h3, h4, h5, h6) {
+	font-family: 'Allo', system-ui, sans-serif;
+}
+
 a {
-	color: var(--accent);
+	color: var(--link);
 }
 
 :focus-visible {
