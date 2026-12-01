@@ -5,6 +5,7 @@
 		// Generated worker types import the build output (.js); do not type-check it.
 		"checkJs": false,
 		"types": [
+			"node",
 			"$app/types",
 			"./worker-configuration.d.ts"
 		]

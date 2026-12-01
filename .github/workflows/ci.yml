@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Type check, test, and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@22
+          cache: true
+
+      - name: Type check
+        run: pnpm --filter web check
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
