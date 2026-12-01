@@ -21,6 +21,7 @@
 
 <footer class="container">
 	<span>&copy; {new Date().getFullYear()} unshortly</span>
+	<a href="/privacy">Privacy policy</a>
 </footer>
 
 <style>
@@ -38,6 +39,9 @@
 	}
 
 	footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 24px;
 		margin-top: 64px;
 		padding-top: 24px;
 		padding-bottom: 32px;

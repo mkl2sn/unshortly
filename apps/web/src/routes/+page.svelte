@@ -26,7 +26,7 @@
 		},
 		{
 			q: 'Do you keep a history of checked links?',
-			a: 'No. Links are resolved on the fly and not stored by unshortly.'
+			a: 'unshortly resolves links on demand and does not keep a link history in the app. See the privacy policy for details about hosting and request data.'
 		},
 		{
 			q: 'Why did a link fail?',
@@ -166,7 +166,7 @@
 <section class="card extension">
 	<h2>Skip the copy and paste</h2>
 	<p>
-		The unshortly Chrome extension resolves short links the moment you click them and takes you straight to the destination.
+		The unshortly Chrome extension can resolve a supported short link once or do it automatically. You can also choose to see the destination before opening it.
 	</p>
 	<p class="muted">
 		<a href="https://github.com/mkl2sn/unshortly/releases">Download the latest release</a>, unzip it, and load the folder
