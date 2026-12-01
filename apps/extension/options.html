@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>unshortly settings</title>
+		<link rel="icon" href="icons/icon-16.png" />
+		<link rel="stylesheet" href="extension.css" />
+	</head>
+	<body>
+		<main>
+			<img src="icons/logo.svg" width="165" height="35" alt="unshortly" />
+			<h1>Extension settings</h1>
+			<p id="description">Automatic resolution sends each supported short link you open, including its query parameters, to unshortly.com. The server follows the redirects to find the destination.</p>
+			<label><input id="automatic" type="checkbox" aria-describedby="description" disabled /> Enable automatic resolution</label>
+			<p id="preview-description">After resolution, show the destination domain and full address. You decide whether to open it.</p>
+			<label><input id="preview" type="checkbox" aria-describedby="preview-description" disabled /> Show destination before opening</label>
+			<p id="status" role="status">Loading settings…</p>
+			<p><a id="privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
+		</main>
+		<script type="module" src="options.js"></script>
+	</body>
+</html>

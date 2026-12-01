@@ -4,7 +4,7 @@
 	"description": "Resolves short links like t.co and bit.ly before they load and takes you straight to the destination.",
 	"version": "0.1.4",
 	"icons": { "16": "icons/icon-16.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
-	"permissions": ["declarativeNetRequestWithHostAccess"],
+	"permissions": ["declarativeNetRequestWithHostAccess", "storage"],
 	"host_permissions": [
 		"*://*.t.co/*",
 		"*://*.bit.ly/*",
@@ -36,5 +36,6 @@
 		"*://*.click.convertkit-mail.com/*"
 	],
 	"background": { "service_worker": "background.js" },
+	"options_ui": { "page": "options.html", "open_in_tab": true },
 	"web_accessible_resources": [{ "resources": ["resolve.html"], "matches": ["<all_urls>"] }]
 }

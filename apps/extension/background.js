@@ -10,7 +10,13 @@ chrome.runtime.onInstalled.addListener(() =>
 				id: 1,
 				priority: 1,
 				action: { type: 'redirect', redirect: { regexSubstitution: chrome.runtime.getURL('resolve.html') + '#\\0' } },
-				condition: { regexFilter: '^https?://.*', requestDomains: domains, resourceTypes: ['main_frame'] }
+				condition: {
+					regexFilter: '^https?://.*',
+					requestDomains: domains,
+					// The resolver's "Open original link" action can leave the extension directly.
+					excludedInitiatorDomains: [chrome.runtime.id],
+					resourceTypes: ['main_frame']
+				}
 			}
 		]
 	})
