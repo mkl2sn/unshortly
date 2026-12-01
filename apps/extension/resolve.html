@@ -8,33 +8,38 @@
 		<link rel="stylesheet" href="extension.css" />
 		<meta name="referrer" content="no-referrer" />
 	</head>
-	<body>
-		<main>
-			<img src="icons/logo.svg" width="165" height="35" alt="unshortly" />
+	<body class="resolver">
+		<main class="resolver-panel">
+			<img class="wordmark" src="icons/logo.svg" width="140" height="30" alt="unshortly" />
 			<h1 id="status" aria-live="polite">Preparing to resolve link</h1>
-			<p class="url" id="source"></p>
+			<div class="link-panel" id="source-panel" hidden>
+				<p class="link-label">Original URL</p>
+				<p class="url" id="source"></p>
+			</div>
 			<section id="consent" hidden>
-				<p>To find the destination, unshortly sends the full short link, including any query parameters, to unshortly.com. You can resolve this link once or enable automatic resolution for future links.</p>
+				<p>To find the destination, unshortly sends the full URL, including any query parameters, to unshortly.com. If you enable automatic resolution, this also applies to future short links.</p>
 				<div class="actions">
-					<button id="once" type="button">Resolve this link once</button>
-					<button id="enable" type="button">Enable and resolve this link</button>
+					<button class="button primary" id="once" type="button">Resolve this link once</button>
+					<button class="button" id="enable" type="button">Enable and resolve this link</button>
 				</div>
 			</section>
 			<section id="preview" hidden>
-				<h2 id="domain" tabindex="-1"></h2>
-				<p class="url" id="target"></p>
-				<a class="button" id="destination">Open destination</a>
+				<div class="link-panel destination-panel">
+					<h2 id="domain" tabindex="-1"></h2>
+					<p class="url" id="target"></p>
+				</div>
+				<a class="button primary" id="destination">Open destination</a>
 			</section>
 			<p id="error" role="alert" hidden></p>
 			<p id="fallback" hidden><a id="web">Send this link to the web resolver</a></p>
 			<p id="original-action" hidden>
-				<button id="original" type="button" aria-describedby="original-description">Open original link</button>
+				<button class="text-button" id="original" type="button" aria-describedby="original-description">Open original link</button>
 				<span id="original-description">Chrome opens the shortener directly.</span>
 			</p>
-			<p class="actions">
+			<footer class="panel-footer">
 				<a href="options.html" target="_blank" rel="noopener">Extension settings</a>
 				<a id="privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a>
-			</p>
+			</footer>
 		</main>
 		<script type="module" src="resolve.js"></script>
 	</body>

@@ -95,6 +95,7 @@ async function init() {
 	}
 
 	$('source').textContent = source;
+	$('source-panel').hidden = false;
 	$('original-action').hidden = false;
 	$('original').addEventListener('click', () => location.replace(url.href));
 	const preferences = await chrome.storage.local.get(consentKey);

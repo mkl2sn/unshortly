@@ -7,16 +7,25 @@
 		<link rel="icon" href="icons/icon-16.png" />
 		<link rel="stylesheet" href="extension.css" />
 	</head>
-	<body>
-		<main>
-			<img src="icons/logo.svg" width="165" height="35" alt="unshortly" />
-			<h1>Extension settings</h1>
-			<p id="description">Automatic resolution sends each supported short link you open, including its query parameters, to unshortly.com. The server follows the redirects to find the destination.</p>
-			<label><input id="automatic" type="checkbox" aria-describedby="description" disabled /> Enable automatic resolution</label>
-			<p id="preview-description">After resolution, show the destination domain and full address. You decide whether to open it.</p>
-			<label><input id="preview" type="checkbox" aria-describedby="preview-description" disabled /> Show destination before opening</label>
-			<p id="status" role="status">Loading settings…</p>
-			<p><a id="privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
+	<body class="settings">
+		<main class="settings-panel">
+			<h1><img src="icons/logo.svg" width="140" height="30" alt="unshortly" /></h1>
+			<div class="settings-list">
+				<div class="setting-row">
+					<label class="setting-label" for="automatic">Automatic resolution</label>
+					<input class="switch" id="automatic" type="checkbox" role="switch" aria-describedby="description" disabled />
+					<p id="description">Send supported short links, including query parameters, to unshortly.com to find their destination.</p>
+				</div>
+				<div class="setting-row">
+					<label class="setting-label" for="preview">Preview before opening</label>
+					<input class="switch" id="preview" type="checkbox" role="switch" aria-describedby="preview-description" disabled />
+					<p id="preview-description">Show the destination domain and full URL before Chrome opens it.</p>
+				</div>
+			</div>
+			<footer class="panel-footer">
+				<a id="privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a>
+				<p id="status" role="status">Loading settings…</p>
+			</footer>
 		</main>
 		<script type="module" src="options.js"></script>
 	</body>
