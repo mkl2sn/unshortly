@@ -30,7 +30,7 @@ Open [localhost:5173](http://localhost:5173) to try the web app. Run `pnpm test`
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the directory containing `manifest.json`.
 
-When automatic resolution is off, supported short links open an extension page. You can resolve the current link once, enable automatic resolution, or open the original link directly. When you choose to resolve a link, the extension sends it to `https://unshortly.com`. Under **Extension options**, you can turn automatic resolution off and choose to see the destination before opening it. To test with the local web app, set `BASE` in [`apps/extension/preferences.js`](apps/extension/preferences.js) to `http://localhost:5173` and reload the extension. The manifest lists the supported shorteners under `host_permissions`.
+When automatic resolution is off, supported short links open an extension page. You can resolve the current link once, enable automatic resolution, or open the original link directly. When you choose to resolve a link, the extension sends it to `https://unshortly.com`. Click the unshortly icon in Chrome’s toolbar to turn automatic resolution off or choose to see the destination before opening it. You can pin the icon from Chrome’s Extensions menu. To test with the local web app, set `BASE` in [`apps/extension/preferences.js`](apps/extension/preferences.js) to `http://localhost:5173` and reload the extension. The manifest lists the supported shorteners under `host_permissions`.
 
 ## Deploy the web app
 
