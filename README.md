@@ -30,7 +30,7 @@ Open [localhost:5173](http://localhost:5173) to try the web app. Run `pnpm test`
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the directory containing `manifest.json`.
 
-The extension uses `https://unshortly.com` by default. To test it with your local web app, set `BASE` in [`apps/extension/resolve.js`](apps/extension/resolve.js) to `http://localhost:5173` and reload the extension. The supported shorteners are listed under `host_permissions` in [`manifest.json`](apps/extension/manifest.json). Reload the extension after changing that list.
+When automatic resolution is off, supported short links open an extension page. You can resolve the current link once, enable automatic resolution, or open the original link directly. When you choose to resolve a link, the extension sends it to `https://unshortly.com`. Under **Extension options**, you can turn automatic resolution off and choose to see the destination before opening it. To test with the local web app, set `BASE` in [`apps/extension/preferences.js`](apps/extension/preferences.js) to `http://localhost:5173` and reload the extension. The manifest lists the supported shorteners under `host_permissions`.
 
 ## Deploy the web app
 
@@ -46,7 +46,7 @@ Run `pnpm package:extension` to create `unshortly-chrome.zip` locally. The [exte
 
 1. Register a Chrome Web Store developer account and enable two-step verification. [Google’s registration guide](https://developer.chrome.com/docs/webstore/register)
 2. Upload the ZIP as a new item in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Complete the store listing, including screenshots, and fill out the **Privacy practices** tab. [Google’s publishing guide](https://developer.chrome.com/docs/webstore/publish)
-3. Publish a privacy policy and link it in the listing. Disclose that the extension sends the full short URL, including any query parameters, to the unshortly backend to resolve it. Verify the backend’s logging and retention before describing them. Explain why the extension needs `declarativeNetRequestWithHostAccess` and access to the listed shortener domains, then submit the item for review. [Google’s privacy fields guide](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy)
+3. Before uploading the extension, deploy the web app with the `POST /api/resolve` endpoint and the completed privacy policy at `https://unshortly.com/privacy`. Verify production log settings and retention before finalizing the policy. Link the policy from the listing. Explain that the extension sends the full short URL, including query parameters, when a user requests resolution or enables automatic resolution. Justify `declarativeNetRequestWithHostAccess`, access to the listed shortener domains, and local `storage` for the preferences, then submit the item for review. [Google’s privacy fields guide](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy)
 
 ### Automating subsequent store releases
 
