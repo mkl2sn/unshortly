@@ -23,7 +23,7 @@
 	<span>&copy; {new Date().getFullYear()} unshortly</span>
 	<div class="footer-links">
 		<a href="/privacy">Privacy policy</a>
-		<a href="https://github.com/mkl2sn/unshortly">Github</a>
+		<a href="https://github.com/mkl2sn/unshortly" target="_blank" rel="noopener">Github</a>
 	</div>
 </footer>
 
