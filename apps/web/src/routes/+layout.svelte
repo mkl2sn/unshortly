@@ -21,7 +21,10 @@
 
 <footer class="container">
 	<span>&copy; {new Date().getFullYear()} unshortly</span>
-	<a href="/privacy">Privacy policy</a>
+	<div class="footer-links">
+		<a href="/privacy">Privacy policy</a>
+		<a href="https://github.com/mkl2sn/unshortly">Github</a>
+	</div>
 </footer>
 
 <style>
@@ -48,5 +51,13 @@
 		border-top: 1px solid var(--border);
 		color: var(--muted);
 		font-size: 0.9rem;
+	}
+
+	.footer-links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 8px 24px;
+		margin-left: auto;
 	}
 </style>
