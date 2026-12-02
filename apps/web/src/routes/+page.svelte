@@ -13,6 +13,11 @@
 
 	const faq = [
 		{
+			q: 'How does unshortly work?',
+			a: 'unshortly runs on Cloudflare Workers. It follows redirects and shows you where the link leads. The source code is public on',
+			link: 'https://github.com/mkl2sn/unshortly/blob/main/apps/web/src/lib/server/resolve.ts'
+		},
+		{
 			q: 'Is unshortly free?',
 			a: 'Yes. No account, no ads, no limits on what you check.'
 		},
@@ -182,7 +187,9 @@
 				<Accordion.Header level={3}>
 					<Accordion.Trigger class="faq-trigger">{item.q}</Accordion.Trigger>
 				</Accordion.Header>
-				<Accordion.Content class="faq-content">{item.a}</Accordion.Content>
+				<Accordion.Content class="faq-content">
+					{item.a}{#if item.link}{' '}<a href={item.link}>GitHub</a>.{/if}
+				</Accordion.Content>
 			</Accordion.Item>
 		{/each}
 	</Accordion.Root>
