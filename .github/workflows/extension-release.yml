@@ -48,7 +48,6 @@ jobs:
     needs: package
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
-    # Restrict this environment to release tags (v*) under Settings → Environments.
     environment: chrome-web-store
     permissions:
       contents: read
