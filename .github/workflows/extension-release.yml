@@ -42,3 +42,64 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$RELEASE_TAG" unshortly-chrome.zip --clobber
+
+  publish:
+    name: Publish to the Chrome Web Store
+    needs: package
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    environment: chrome-web-store
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unshortly-chrome
+
+      # Workload Identity Federation: GitHub's OIDC token is exchanged for a short-lived
+      # access token of the service account linked to the Chrome Web Store publisher.
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+
+      - name: Upload and submit for review
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
+        run: |
+          set -euo pipefail
+          : "${PUBLISHER_ID:?Set the CHROME_PUBLISHER_ID variable in the chrome-web-store environment.}"
+          : "${EXTENSION_ID:?Set the CHROME_EXTENSION_ID variable in the chrome-web-store environment.}"
+          api=https://chromewebstore.googleapis.com
+          item="publishers/$PUBLISHER_ID/items/$EXTENSION_ID"
+          call() {
+            local body
+            if ! body=$(curl -sS --fail-with-body -H "Authorization: Bearer $ACCESS_TOKEN" "$@"); then
+              echo "::error::Chrome Web Store API request failed: $body" >&2
+              return 1
+            fi
+            printf '%s' "$body"
+          }
+
+          state=$(call -X POST -T unshortly-chrome.zip "$api/upload/v2/$item:upload" | jq -r '.uploadState')
+          # Google's docs name the pending state both IN_PROGRESS and UPLOAD_IN_PROGRESS.
+          for _ in $(seq 30); do
+            [[ "$state" == IN_PROGRESS || "$state" == UPLOAD_IN_PROGRESS ]] || break
+            sleep 10
+            state=$(call "$api/v2/$item:fetchStatus" | jq -r '.lastAsyncUploadState')
+          done
+          if [ "$state" != SUCCEEDED ]; then
+            echo "::error::Chrome Web Store upload ended in state $state."
+            exit 1
+          fi
+
+          result=$(call -X POST -H 'Content-Type: application/json' -d '{}' "$api/v2/$item:publish")
+          echo "Submitted: $(jq -r '.state' <<<"$result")"
+          jq -r '.warningInfo.warnings[]? | "::warning::\(.reason): \(.description)"' <<<"$result"

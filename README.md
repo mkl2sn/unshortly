@@ -10,7 +10,7 @@ See where a short link really goes. Paste a URL into the [web app](https://unsho
 | --- | --- |
 | [`apps/web`](apps/web) | SvelteKit app with Bits UI, deployed as a Cloudflare Worker. The page at `/` and the JSON endpoint at `GET /api/resolve?url=…` use the same [server-side resolver](apps/web/src/lib/server/resolve.ts). |
 | [`apps/extension`](apps/extension) | Chrome Manifest V3 extension written in plain JavaScript and HTML. A service worker redirects supported short links to an extension page, which calls the web app’s API. Chrome loads this directory directly. |
-| [`.github/workflows`](.github/workflows) | Separate GitHub Actions workflows for deploying the web app and packaging the extension for GitHub Releases. |
+| [`.github/workflows`](.github/workflows) | Separate GitHub Actions workflows for deploying the web app and for packaging the extension and publishing it to GitHub Releases and the Chrome Web Store. |
 | [`pnpm-workspace.yaml`](pnpm-workspace.yaml) and [`package.json`](package.json) | Workspace configuration and root commands for development, testing, deployment, and packaging. The web app is a pnpm package. The extension has no build step. |
 
 ## Develop locally
@@ -40,7 +40,7 @@ If you are already authenticated with Wrangler, you can deploy locally with `pnp
 
 ## Release the Chrome extension
 
-Run `pnpm package:extension` to create `unshortly-chrome.zip` locally. The [extension workflow](.github/workflows/extension-release.yml) attaches the ZIP to each published GitHub release. A manual workflow run makes the ZIP available as an Actions artifact.
+Run `pnpm package:extension` to create `unshortly-chrome.zip` locally. The [extension workflow](.github/workflows/extension-release.yml) attaches the ZIP to each published GitHub release and submits it to the Chrome Web Store. A manual workflow run only makes the ZIP available as an Actions artifact.
 
 ### First Chrome Web Store submission
 
@@ -48,13 +48,9 @@ Run `pnpm package:extension` to create `unshortly-chrome.zip` locally. The [exte
 2. Upload the ZIP as a new item in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Complete the store listing, including screenshots, and fill out the **Privacy practices** tab. [Google’s publishing guide](https://developer.chrome.com/docs/webstore/publish)
 3. Before uploading the extension, deploy the web app with the `POST /api/resolve` endpoint and the completed privacy policy at `https://unshortly.com/privacy`. Verify production log settings and retention before finalizing the policy. Link the policy from the listing. Explain that the extension sends the full short URL, including query parameters, when a user requests resolution or enables automatic resolution. Justify `declarativeNetRequestWithHostAccess`, access to the listed shortener domains, and local `storage` for the preferences, then submit the item for review. [Google’s privacy fields guide](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy)
 
-### Automating subsequent store releases
+### Publish updates to the Chrome Web Store
 
-The current GitHub Actions workflow publishes the ZIP to GitHub Releases. Chrome Web Store automation is planned around the **Chrome Web Store API v2**.
-
-1. After creating the item, record the publisher ID and extension ID from the Developer Dashboard. Enable the Chrome Web Store API in Google Cloud and link a service account to the publisher. [Google’s service account setup](https://developer.chrome.com/docs/webstore/service-accounts)
-2. Add a GitHub Actions job for published releases that reuses the packaged ZIP. Keep publishing credentials in a GitHub Actions environment restricted to releases, and obtain a short-lived access token with the `https://www.googleapis.com/auth/chromewebstore` scope. Increase the manifest version for each store update and check that it matches the release tag (for example, `0.1.3` and `v0.1.3`).
-3. Call `upload` with the ZIP. If the API reports `IN_PROGRESS`, poll `fetchStatus` and wait for the upload to succeed. Then call `publish` to submit the version for review. Google publishes the update after it passes review. [Google’s API publishing guide](https://developer.chrome.com/docs/webstore/using-api#publishing-workflow)
+Increase `version` in [`apps/extension/manifest.json`](apps/extension/manifest.json) and publish a GitHub release tagged `v<version>`. The workflow uploads the ZIP through the [Chrome Web Store API](https://developer.chrome.com/docs/webstore/using-api) and submits it for review. It signs in to Google with [Workload Identity Federation](https://github.com/google-github-actions/auth) and reads `CHROME_PUBLISHER_ID`, `CHROME_EXTENSION_ID`, `GCP_SERVICE_ACCOUNT` and `GCP_WORKLOAD_IDENTITY_PROVIDER` from the `chrome-web-store` environment.
 
 ## License
 
