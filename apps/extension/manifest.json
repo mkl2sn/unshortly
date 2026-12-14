@@ -38,7 +38,12 @@
 		"*://*.apple.co/*",
 		"*://*.wp.me/*",
 		"*://*.qrco.de/*",
-		"*://*.click.convertkit-mail.com/*"
+		"*://*.click.convertkit-mail.com/*",
+		"*://*.click.convertkit-mail2.com/*",
+		"*://*.click.convertkit-mail4.com/*",
+		"*://*.click.kit-mail2.com/*",
+		"*://*.click.kit-mail3.com/*",
+		"*://*.click.kit-mail4.com/*"
 	],
 	"background": { "service_worker": "background.js" },
 	"options_ui": { "page": "options.html", "open_in_tab": true },
