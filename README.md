@@ -50,44 +50,7 @@ Run `pnpm package:extension` to create `unshortly-chrome.zip` locally. The [exte
 
 ### Publish updates to the Chrome Web Store
 
-Publishing a GitHub release triggers the whole update:
-
-1. Increase `version` in [`apps/extension/manifest.json`](apps/extension/manifest.json) and merge the change. The store rejects an upload whose version is not higher than the published one.
-2. Publish a GitHub release whose tag matches the version, for example `v0.1.7` for `0.1.7`. The workflow fails if they differ.
-3. The `publish` job uploads the ZIP through the [Chrome Web Store API v2](https://developer.chrome.com/docs/webstore/using-api), waits for the upload to finish, and submits the version for review. Google publishes the update once it passes review, which usually takes a few days.
-
-The job signs in to Google with [Workload Identity Federation](https://github.com/google-github-actions/auth#preferred-direct-workload-identity-federation). GitHub's OIDC token is exchanged for an access token that is valid for one hour, so the repository stores no Google key.
-
-#### One-time setup
-
-1. In a Google Cloud project, enable the **Chrome Web Store API** and the **IAM Service Account Credentials API**, and create a service account. It needs no project roles.
-2. In the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole), add the service account’s email under **Account**. A publisher can link one service account. [Google’s service account guide](https://developer.chrome.com/docs/webstore/service-accounts)
-3. Create a Workload Identity pool and an OIDC provider that only accepts this repository’s `chrome-web-store` environment, then allow it to impersonate the service account:
-
-   ```sh
-   gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
-
-   gcloud iam workload-identity-pools providers create-oidc unshortly \
-     --location=global --workload-identity-pool=github \
-     --issuer-uri=https://token.actions.githubusercontent.com \
-     --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.environment=assertion.environment" \
-     --attribute-condition="assertion.repository == 'mkl2sn/unshortly' && assertion.environment == 'chrome-web-store'"
-
-   gcloud iam service-accounts add-iam-policy-binding SERVICE_ACCOUNT_EMAIL \
-     --role=roles/iam.workloadIdentityUser \
-     --member="principalSet://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/mkl2sn/unshortly"
-   ```
-
-4. In GitHub, create the environment `chrome-web-store` under **Settings → Environments**. Under **Deployment branches and tags**, allow only tags matching `v*`. Add these environment variables. None of them is a secret, but keeping them out of the code lets a fork publish under its own account:
-
-   | Variable | Value |
-   | --- | --- |
-   | `CHROME_PUBLISHER_ID` | Publisher ID from the Developer Dashboard (**Publisher → Settings**) |
-   | `CHROME_EXTENSION_ID` | The extension’s item ID (**Package** tab) |
-   | `GCP_SERVICE_ACCOUNT` | The service account’s email |
-   | `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/unshortly` |
-
-If you change the item’s visibility in the dashboard, publish once manually there. The API cannot publish until you do.
+Increase `version` in [`apps/extension/manifest.json`](apps/extension/manifest.json) and publish a GitHub release tagged `v<version>`. The workflow uploads the ZIP through the [Chrome Web Store API](https://developer.chrome.com/docs/webstore/using-api) and submits it for review. It signs in to Google with [Workload Identity Federation](https://github.com/google-github-actions/auth) and reads `CHROME_PUBLISHER_ID`, `CHROME_EXTENSION_ID`, `GCP_SERVICE_ACCOUNT` and `GCP_WORKLOAD_IDENTITY_PROVIDER` from the `chrome-web-store` environment.
 
 ## License
 
