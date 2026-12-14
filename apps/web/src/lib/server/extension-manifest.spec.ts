@@ -23,4 +23,20 @@ describe('extension host permissions', () => {
 		expect(isShortener('click.convertkit-mail.com', shorteners)).toBe(true);
 		expect(isShortener('example.com', shorteners)).toBe(false);
 	});
+
+	it('includes Kit click links such as 3c1479dc.click.kit-mail3.com', () => {
+		const shorteners = domains(manifest.host_permissions);
+		const kitDomains = [
+			'click.convertkit-mail2.com',
+			'click.convertkit-mail4.com',
+			'click.kit-mail2.com',
+			'click.kit-mail3.com',
+			'click.kit-mail4.com'
+		];
+		for (const domain of kitDomains) {
+			expect(shorteners).toContain(domain);
+			expect(isShortener(`3c1479dc.${domain}`, shorteners)).toBe(true);
+		}
+		expect(isShortener('kit-mail3.com', shorteners)).toBe(false);
+	});
 });

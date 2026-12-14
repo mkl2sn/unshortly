@@ -2,7 +2,7 @@
 	"manifest_version": 3,
 	"name": "unshortly",
 	"description": "Resolves short links like t.co and bit.ly before they load and takes you straight to the destination.",
-	"version": "0.1.6",
+	"version": "0.1.7",
 	"icons": { "16": "icons/icon-16.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
 	"action": {
 		"default_title": "unshortly settings",
@@ -38,7 +38,12 @@
 		"*://*.apple.co/*",
 		"*://*.wp.me/*",
 		"*://*.qrco.de/*",
-		"*://*.click.convertkit-mail.com/*"
+		"*://*.click.convertkit-mail.com/*",
+		"*://*.click.convertkit-mail2.com/*",
+		"*://*.click.convertkit-mail4.com/*",
+		"*://*.click.kit-mail2.com/*",
+		"*://*.click.kit-mail3.com/*",
+		"*://*.click.kit-mail4.com/*"
 	],
 	"background": { "service_worker": "background.js" },
 	"options_ui": { "page": "options.html", "open_in_tab": true },
